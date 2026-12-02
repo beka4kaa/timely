@@ -155,6 +155,22 @@ export function legacyHostRedirectOrigin(
   return marketingOriginOf(config);
 }
 
+/** Личная страница для друга: свой поддомен сайта-визитки и свой путь внутри проекта. */
+const SABYR_LABEL = "sabyrtop";
+const SABYR_PATH = "/sabyrtop";
+
+export function isSabyrHostname(
+  hostname: string,
+  config: HostRoutingConfig = DEFAULT_HOST_ROUTING_CONFIG,
+): boolean {
+  const host = normalizeHostname(hostname);
+  return (
+    host === `${SABYR_LABEL}.${normalizeHostname(config.marketingHostname)}` ||
+    // Проверка на своём компьютере: http://sabyrtop.localhost:3000
+    host === `${SABYR_LABEL}.localhost`
+  );
+}
+
 export function dashboardPathToAppPath(pathname: string): string {
   if (pathname === "/dashboard" || pathname === "/dashboard/") return "/";
 
@@ -216,6 +232,13 @@ export function resolveHostRouting(
       destination: `${legacyOrigin}${input.pathname}${search}`,
       status: 308,
     };
+  }
+
+  // На этом поддомене есть только одна страница, остальные адреса ведут на неё.
+  if (isSabyrHostname(input.hostname, config)) {
+    if (input.pathname === "/") return { type: "rewrite", pathname: SABYR_PATH };
+    if (input.pathname.startsWith("/_next/")) return { type: "next" };
+    return { type: "redirect", destination: "/", status: 302 };
   }
 
   if (

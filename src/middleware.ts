@@ -7,6 +7,7 @@ import {
   getRequestHostname,
   isAppHostname,
   isMarketingHostname,
+  isSabyrHostname,
   legacyHostRedirectOrigin,
   isMarketingOnlyPath,
   resolveHostRouting,
@@ -154,6 +155,9 @@ export default withAuth(
 
         // Публичное демо: входа нет, сессию и данные подставляет браузер.
         if (isDemoHost(hostname)) return true
+
+        // Личная страница открыта всем, без входа.
+        if (isSabyrHostname(hostname, HOST_ROUTING_CONFIG)) return true
 
         // Прошлый домен: сначала переезд на новый, вход уже там.
         if (legacyHostRedirectOrigin(hostname, HOST_ROUTING_CONFIG)) return true

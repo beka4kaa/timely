@@ -1,0 +1,725 @@
+/* Личная страница Сабыра. Один рычаг: --sabyr-p (0…1) — сколько точек открыто.
+   От него зависят небо, солнце и холмы: сизый рассвет, розовое утро, мягкое золото.
+   Розовая середина нужна, чтобы синий и золотой не смешивались в серый. */
+
+@property --sabyr-p {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* В тёмной теме сайта полоса прокрутки и край страницы иначе были бы чёрными. */
+:global(html):has(.page) {
+  background: #c9c6d8;
+  color-scheme: light !important;
+}
+
+.page {
+  --ink: #2c3247;
+  --ink-soft: #454c63;
+  --gold: #f8dfa4;
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  color: var(--ink);
+  color-scheme: light;
+  font-family: var(--font-sabyr-body), system-ui, sans-serif;
+  transition: --sabyr-p 2.6s cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+.page[data-mode="end"] {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* ===== Небо, солнце, холмы ===== */
+
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  --p1: calc(min(1, var(--sabyr-p) * 2) * 100%);
+  --p2: calc(max(0, var(--sabyr-p) * 2 - 1) * 100%);
+  background: linear-gradient(#b3bdd0, #dfd8e2);
+  background: linear-gradient(
+    color-mix(in oklab, color-mix(in oklab, #b3bdd0, #d6c9de var(--p1)), #f0dcc0 var(--p2)),
+    color-mix(in oklab, color-mix(in oklab, #dcd6e2, #f6dfd8 var(--p1)), #fbebc6 var(--p2)) 68%
+  );
+}
+
+.sun {
+  position: absolute;
+  left: 88%;
+  bottom: 22%;
+  width: clamp(7rem, 17vmin, 11rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fbe9bd;
+  box-shadow:
+    0 0 60px 20px rgb(251 226 168 / 0.6),
+    0 0 180px 90px rgb(248 214 150 / 0.36);
+  transform: translate(-50%, calc(70% - var(--sabyr-p) * 46vh));
+}
+
+.hills {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 46%;
+}
+
+.hillFar {
+  fill: #a3afc4;
+  fill: color-mix(in oklab, color-mix(in oklab, #a3afc4, #cdb3c2 var(--p1)), #e6c9a2 var(--p2));
+}
+
+.hillMid {
+  fill: #8c9ab3;
+  fill: color-mix(in oklab, color-mix(in oklab, #8c9ab3, #b59cb3 var(--p1)), #d2b08c var(--p2));
+}
+
+.hillNear {
+  fill: #74849f;
+  fill: color-mix(in oklab, color-mix(in oklab, #74849f, #9585a3 var(--p1)), #b8967f var(--p2));
+}
+
+/* ===== Слова и видео ===== */
+
+.scene {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.25rem, 4vw, 3.5rem);
+  width: min(100%, 68rem);
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 2rem) clamp(1.25rem, 5vw, 3rem) 1rem;
+  animation: appear 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.words {
+  flex: 0 1 32rem;
+  min-width: 0;
+}
+
+.scene[data-video="yes"] {
+  width: min(100%, 84rem);
+}
+
+.scene[data-video="yes"] .words {
+  flex-basis: 24rem;
+}
+
+.scene[data-video="no"] .words {
+  flex-basis: 40rem;
+  text-align: center;
+}
+
+.title {
+  margin: 0 0 1.1rem;
+  font-family: var(--font-sabyr-hand), cursive;
+  font-size: clamp(2.1rem, 6.2vw, 4rem);
+  font-weight: 500;
+  line-height: 1.12;
+  text-wrap: balance;
+  outline: none;
+}
+
+.scene[data-video="yes"] .title {
+  font-size: clamp(1.8rem, 3.6vw, 2.9rem);
+}
+
+.line {
+  margin: 0 auto;
+  max-width: 34rem;
+  color: var(--ink);
+  font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.line + .line {
+  margin-top: 0.5rem;
+}
+
+/* Письмо и квиз: светлый лист на фоне неба. */
+
+.scene[data-paper="yes"] .words {
+  margin-block: 1rem;
+  padding: clamp(1.5rem, 5vw, 3.25rem);
+  border-radius: 2rem;
+  background: rgb(255 253 248 / 0.86);
+  box-shadow: 0 24px 60px -28px rgb(44 50 71 / 0.4);
+  text-align: left;
+}
+
+.scene[data-paper="yes"] .title {
+  font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+}
+
+.scene[data-paper="yes"] .line {
+  max-width: none;
+}
+
+.scene[data-paper="yes"] .line + .line {
+  margin-top: 1rem;
+}
+
+.sign {
+  margin: 1.75rem 0 1rem;
+  font-family: var(--font-sabyr-hand), cursive;
+  font-size: 1.5rem;
+}
+
+.video {
+  flex: 0 1 50rem;
+  display: block;
+  min-width: 0;
+  width: 100%;
+  max-height: 62vh;
+  max-height: 62svh;
+  border-radius: 1.75rem;
+  background: #2c3247;
+  box-shadow: 0 24px 60px -24px rgb(44 50 71 / 0.45);
+}
+
+.video[data-tall="true"] {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 100%;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 1.9rem;
+}
+
+.scene[data-video="no"] .actions {
+  justify-content: center;
+}
+
+.main,
+.quiet {
+  min-height: 3.25rem;
+  padding: 0.75rem 1.9rem;
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 1.1rem;
+  font-weight: 600;
+  transition: background-color 0.4s, box-shadow 0.4s, transform 0.4s;
+}
+
+.main {
+  background: rgb(255 255 255 / 0.72);
+  box-shadow: 0 10px 30px -12px rgb(44 50 71 / 0.35);
+}
+
+.main:hover {
+  background: rgb(255 255 255 / 0.92);
+  transform: translateY(-2px);
+}
+
+.main[data-ready="true"] {
+  background: var(--gold);
+  animation: glow 2.6s ease-in-out infinite;
+}
+
+.quiet {
+  padding-inline: 0.75rem;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-decoration-color: rgb(44 50 71 / 0.3);
+  text-underline-offset: 0.3em;
+}
+
+.quiet:hover {
+  text-decoration-color: currentColor;
+}
+
+.main:focus-visible,
+.quiet:focus-visible,
+.dot:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ===== Квиз ===== */
+
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.lamps {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.lamps span {
+  flex: 1;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: rgb(44 50 71 / 0.12);
+  transition: background-color 0.5s;
+}
+
+.lamps span[data-now="true"] {
+  background: rgb(44 50 71 / 0.3);
+}
+
+.lamps span[data-on="true"] {
+  background: #e9bf66;
+}
+
+.options {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.option {
+  position: relative;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.85rem 1.3rem;
+  border-radius: 1.25rem;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px rgb(44 50 71 / 0.14);
+  color: var(--ink);
+  font-size: 1.1rem;
+  line-height: 1.35;
+  text-align: left;
+  transition: background-color 0.3s, box-shadow 0.3s, transform 0.3s, opacity 0.3s;
+}
+
+.option[data-state="idle"]:hover {
+  box-shadow: inset 0 0 0 2px #d9b45f;
+  transform: translateY(-2px);
+}
+
+.option[data-state="right"] {
+  background: var(--gold);
+  box-shadow: inset 0 0 0 2px #d9b45f;
+  font-weight: 600;
+}
+
+.option[data-state="wrong"] {
+  background: #f6e3e1;
+  opacity: 0.7;
+  text-decoration: line-through;
+  cursor: default;
+  animation: nope 0.45s;
+}
+
+.option[data-state="off"] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.reply {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  animation: appear 0.5s both;
+}
+
+.host {
+  flex: none;
+  width: 4.75rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #e9e2ee center / cover;
+  box-shadow: 0 0 0 3px #fff, 0 10px 24px -10px rgb(44 50 71 / 0.5);
+}
+
+.host[data-big="true"] {
+  width: 8.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.host[data-host="capybara"] {
+  background-image: url("/sabyrtop/capybara.jpg");
+}
+
+.host[data-host="crown"] {
+  background-image: url("/sabyrtop/capybara-crown.jpg");
+}
+
+.host[data-host="hamster"] {
+  background-image: url("/sabyrtop/hamster.jpg");
+}
+
+.host[data-host="chibi"] {
+  background-image: url("/sabyrtop/chibi.jpg");
+}
+
+.bubble {
+  margin: 0;
+  padding: 0.85rem 1.25rem;
+  border-radius: 1.4rem 1.4rem 1.4rem 0.35rem;
+  background: #efe8f3;
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+
+.confetti {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+}
+
+.confetti i {
+  position: absolute;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: #e9bf66;
+  animation: fly 1s ease-out both;
+}
+
+.confetti i:nth-child(3n) {
+  background: #d7a3ae;
+}
+
+.confetti i:nth-child(3n + 1) {
+  background: #9fb4d6;
+}
+
+.confetti i:nth-child(1) { --x: -15rem; --y: -4rem; }
+.confetti i:nth-child(2) { --x: -11rem; --y: 4.5rem; }
+.confetti i:nth-child(3) { --x: -9rem; --y: -6rem; }
+.confetti i:nth-child(4) { --x: -6rem; --y: 5.5rem; }
+.confetti i:nth-child(5) { --x: -5rem; --y: -7rem; }
+.confetti i:nth-child(6) { --x: -2rem; --y: 6.5rem; }
+.confetti i:nth-child(7) { --x: -1rem; --y: -7.5rem; }
+.confetti i:nth-child(8) { --x: 2rem; --y: 6rem; }
+.confetti i:nth-child(9) { --x: 4rem; --y: -7rem; }
+.confetti i:nth-child(10) { --x: 6rem; --y: 5.5rem; }
+.confetti i:nth-child(11) { --x: 8rem; --y: -5.5rem; }
+.confetti i:nth-child(12) { --x: 10rem; --y: 4.5rem; }
+.confetti i:nth-child(13) { --x: 12rem; --y: -4.5rem; }
+.confetti i:nth-child(14) { --x: 15rem; --y: 2rem; }
+
+.machine {
+  width: min(100%, 22rem);
+  margin-bottom: 1rem;
+  overflow: visible;
+}
+
+.machine[data-fired="true"] {
+  animation: kick 0.7s;
+}
+
+.dome {
+  animation: blink 2.4s ease-in-out infinite;
+}
+
+.plate {
+  fill: var(--ink);
+  font-family: var(--font-sabyr-hand), cursive;
+  font-size: 15px;
+}
+
+.ray {
+  fill: none;
+  stroke: #e9bf66;
+  stroke-width: 5;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.machine[data-fired="true"] .ray {
+  animation: ray 1.1s ease-out;
+}
+
+.machine[data-fired="true"] .ray + .ray {
+  animation-delay: 0.2s;
+}
+
+/* ===== Тропинка с точками ===== */
+
+.trail {
+  position: relative;
+  flex: none;
+  height: 34vh;
+  height: 34svh;
+  margin-bottom: calc(env(safe-area-inset-bottom) + 0.5rem);
+  transition: height 1.1s cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+/* Пока открыта точка, тропинка ложится ниже и отдаёт место видео. */
+.page[data-mode="step"] .trail {
+  height: 7.5rem;
+}
+
+.trailLine {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.trailLine path {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.6);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1 11;
+}
+
+.dot {
+  position: absolute;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.dot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.5);
+  transition: width 0.6s, height 0.6s, background-color 0.6s, box-shadow 0.6s;
+}
+
+.dot:disabled {
+  cursor: default;
+}
+
+.dot[data-state="next"]::before {
+  width: 1.35rem;
+  height: 1.35rem;
+  background: #fff;
+  animation: breathe 3.2s ease-in-out infinite;
+}
+
+.dot[data-state="opened"]::before,
+.dot[data-state="current"]::before {
+  width: 1.2rem;
+  height: 1.2rem;
+  background: var(--gold);
+  box-shadow: 0 0 18px 6px rgb(248 223 164 / 0.6);
+}
+
+.dot[data-state="current"]::before {
+  width: 1.7rem;
+  height: 1.7rem;
+  box-shadow: 0 0 0 5px rgb(255 255 255 / 0.55), 0 0 26px 10px rgb(248 223 164 / 0.7);
+}
+
+.dot:not(:disabled):hover::before {
+  box-shadow: 0 0 0 6px rgb(255 255 255 / 0.45);
+}
+
+/* ===== Огоньки в конце ===== */
+
+.spark {
+  position: fixed;
+  z-index: 2;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  background: rgb(255 250 235 / 0.9);
+  box-shadow: 0 0 34px 10px rgb(255 244 206 / 0.85);
+  color: var(--ink);
+  font-family: var(--font-sabyr-hand), cursive;
+  font-size: 1.15rem;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: float 4.2s ease-out both;
+}
+
+/* ===== Движение ===== */
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes nope {
+  25% {
+    transform: translateX(-6px);
+  }
+  60% {
+    transform: translateX(5px);
+  }
+}
+
+@keyframes fly {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) scale(1.1);
+  }
+}
+
+@keyframes kick {
+  20% {
+    transform: translate(-12px, 8px) rotate(-3deg);
+  }
+  50% {
+    transform: translate(5px, -3px) rotate(1deg);
+  }
+}
+
+@keyframes ray {
+  from {
+    opacity: 1;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(6);
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(255 255 255 / 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 11px rgb(255 255 255 / 0.22);
+  }
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    box-shadow: 0 10px 30px -12px rgb(44 50 71 / 0.35), 0 0 0 0 rgb(248 223 164 / 0.7);
+  }
+  50% {
+    box-shadow: 0 10px 30px -12px rgb(44 50 71 / 0.35), 0 0 0 10px rgb(248 223 164 / 0.3);
+  }
+}
+
+@keyframes float {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -20%) scale(0.85);
+  }
+  14% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -190%);
+  }
+}
+
+/* ===== Телефон ===== */
+
+@media (max-width: 760px) {
+  .sun {
+    left: 76%;
+  }
+
+  .scene {
+    flex-direction: column;
+    gap: 1.25rem;
+    padding-top: calc(env(safe-area-inset-top) + 1.25rem);
+  }
+
+  .words {
+    flex: 0 0 auto;
+    width: 100%;
+    text-align: center;
+  }
+
+  .scene[data-video] .words {
+    flex-basis: auto;
+  }
+
+  .video {
+    flex: none;
+    max-height: 44vh;
+    max-height: 44svh;
+  }
+
+  .title {
+    margin-bottom: 0.75rem;
+  }
+
+  .actions {
+    justify-content: center;
+    margin-top: 1.25rem;
+  }
+
+  .page[data-mode="step"] .trail {
+    height: 6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page,
+  .trail,
+  .main,
+  .dot::before {
+    transition: none;
+  }
+
+  .scene,
+  .reply,
+  .dome,
+  .machine[data-fired="true"],
+  .machine[data-fired="true"] .ray,
+  .option[data-state="wrong"],
+  .main[data-ready="true"],
+  .dot[data-state="next"]::before {
+    animation: none;
+  }
+
+  .confetti {
+    display: none;
+  }
+
+  .spark {
+    animation-name: fade;
+  }
+}
+
+@keyframes fade {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%);
+  }
+  15%,
+  75% {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}

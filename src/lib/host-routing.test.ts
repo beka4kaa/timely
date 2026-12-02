@@ -250,3 +250,22 @@ test("an old domain still set in the environment is served, not redirected in a 
     status: 308,
   });
 });
+
+test("the sabyrtop subdomain serves only its own page", () => {
+  for (const hostname of ["sabyrtop.timely-plan.com", "sabyrtop.localhost"]) {
+    assert.deepEqual(resolveHostRouting({ hostname, pathname: "/" }), {
+      type: "rewrite",
+      pathname: "/sabyrtop",
+    });
+    for (const pathname of ["/dashboard", "/auth/signin", "/chat", "/sabyrtop"]) {
+      assert.deepEqual(resolveHostRouting({ hostname, pathname }), {
+        type: "redirect",
+        destination: "/",
+        status: 302,
+      });
+    }
+  }
+  assert.deepEqual(resolveHostRouting({ hostname: "sabyrtop.example.com", pathname: "/" }), {
+    type: "next",
+  });
+});
